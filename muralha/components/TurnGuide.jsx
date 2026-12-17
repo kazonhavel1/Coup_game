@@ -3,8 +3,6 @@ import Notifications from "./Notifications.jsx";
 import { desc, names } from "../gameData.js";
 
 function decision(room) {
-  if (!room || room.turn == null || room.winner != null)
-    return "Declare um papel ou blefe. Mesmo uma ação sem bloqueio pode ser contestada se depender de uma carta.";
   const me = room.players[room.me];
   if (!me.count) return "Você foi eliminado e pode acompanhar a partida.";
   if (!room.waiting.includes(room.me)) return "Aguarde a decisão dos demais.";
@@ -25,8 +23,7 @@ function decision(room) {
         ? "Devolva 2 cartas, uma por vez."
         : "Devolva mais 1 carta.";
     default: {
-      if (me.coins >= 10)
-        return "Com 10 ou mais moedas, o Golpe de Estado é obrigatório.";
+      if (me.coins >= 10) return "Disponível agora: Golpe de Estado.";
       const moves = ["Renda", "Ajuda Externa", "Duque", "Embaixador"];
       if (room.players.some((p, i) => i !== room.me && p.count && p.coins >= 2))
         moves.push("Capitão");
@@ -143,19 +140,18 @@ export default function TurnGuide({ room, now }) {
               </div>
             </div>
           </div>
-          <div className="guideCaption">
-            <div aria-live="polite">
-              {paused
-                ? "Aguardando reconexão."
-                : waiting
-                  ? "Aguarde o fim da animação."
-                  : decision(room)}
+          {active && (
+            <div className="guideCaption">
+              <div aria-live="polite">
+                {paused
+                  ? "Aguardando reconexão."
+                  : waiting
+                    ? "Aguarde o fim da animação."
+                    : decision(room)}
+              </div>
+              {!paused && <small>O relógio continua durante a consulta.</small>}
             </div>
-            <p>Com 10 ou mais moedas, o Golpe de Estado é obrigatório.</p>
-            {active && !paused && (
-              <small>O relógio continua durante a consulta.</small>
-            )}
-          </div>
+          )}
         </div>
         {open && <Notifications />}
       </dialog>

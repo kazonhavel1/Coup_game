@@ -10,7 +10,7 @@ tags: [muralha, frontend, regras]
 
 ## Consulta rápida
 
-O botão **Resumo do turno** abre duas abas, **Personagens** e **Ações**, em uma janela com animação de carta virando. O jogador pode ampliar, reduzir, fechar pelo botão, tocar fora da carta ou pressionar Esc. A preferência de movimento reduzido desliga a animação.
+O botão **Resumo do turno** abre duas abas, **Personagens** e **Ações**, em uma janela com animação de carta virando. O jogador pode ampliar, reduzir, fechar pelo botão, tocar fora da carta ou pressionar Esc. A preferência de movimento reduzido desliga a animação. O rodapé aparece apenas durante a partida, com orientações da jogada atual e sem os avisos fixos de blefe e golpe obrigatório.
 
 > [!important] A consulta não pausa a partida
 > O contador continua visível. O rodapé acompanha a fase e indica as opções do jogador, inclusive blefes. A extorsão depende de haver um adversário com duas moedas. O painel de decisões verifica o alvo escolhido.
