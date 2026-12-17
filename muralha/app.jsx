@@ -1,13 +1,17 @@
 import React,{useState,useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
 import {io} from 'socket.io-client'
-const socket=io(),names=['Duque','Capitão','Assassino','Condessa','Embaixador'],desc=['Receba até 4 moedas do tesouro','Roube até 2 moedas do alvo','Pague 4 moedas para tirar uma carta do alvo','Bloqueie o Assassino','Compre uma carta, devolva uma e ganhe 1 moeda','Ganhe 2 moedas e acrescente 1 ao tesouro','Pague 8 moedas para retirar uma carta sem bloqueio']
+const socket=io({path:'/api/socket',addTrailingSlash:false,transports:['websocket']}),names=['Duque','Capitão','Assassino','Condessa','Embaixador'],desc=['Receba até 4 moedas do tesouro','Roube até 2 moedas do alvo','Pague 4 moedas para tirar uma carta do alvo','Bloqueie o Assassino','Compre uma carta, devolva uma e ganhe 1 moeda','Ganhe 2 moedas e acrescente 1 ao tesouro','Pague 8 moedas para retirar uma carta sem bloqueio']
 function App(){
+ const [online,setOnline]=useState(socket.connected)
  const [r,set]=useState(null),[msg,notice]=useState(''),[name,N]=useState(''),[code,C]=useState(''),[size,S]=useState(3),[target,T]=useState(-1),[now,tick]=useState(Date.now())
  useEffect(()=>{
  socket.on('state',x=>{set(x);notice('');tick(Date.now())})
  socket.on('notice',notice)
- socket.on('disconnect',()=>{set(null);notice('Conexão perdida. A partida foi deixada.')})
+ socket.on('connect',()=>{setOnline(true);notice('')})
+ socket.on('connect_error',()=>{setOnline(false);notice('Servidor de salas indisponível. Tentando novamente…')})
+ socket.on('disconnect',()=>{setOnline(false);set(null);notice('Conexão perdida. Tentando reconectar…')})
+ setOnline(socket.connected)
  const timer=setInterval(()=>tick(Date.now()),500)
  return ()=>clearInterval(timer)
  },[])
@@ -27,8 +31,8 @@ function App(){
  {!r?<section><small>策略　 /　 JOGO DE BLEFE</small><h1>Muralha</h1>
  <p>Assuma uma identidade. Engane o conselho.<br/>Seja o último a manter sua influência.</p>
  <label>Seu nome<input placeholder="Viajante" maxLength={16} value={name} onChange={e=>N(e.target.value)}/></label>
- <button className="red" onClick={()=>enter('')}>Criar sala ou jogar com bots　→</button>
- <div className="row"><input aria-label="Código da sala" inputMode="numeric" placeholder="Código da sala" value={code} onChange={e=>C(e.target.value.replace(/\D/g,'').slice(0,6))}/><button disabled={code.length!==6} onClick={()=>enter(code)}>Entrar</button></div></section>:
+ <button className="red" disabled={!online} onClick={()=>enter('')}>{online?'Criar sala ou jogar com bots →':'Conectando ao servidor…'}</button>
+ <div className="row"><input aria-label="Código da sala" inputMode="numeric" placeholder="Código da sala" value={code} onChange={e=>C(e.target.value.replace(/\D/g,'').slice(0,6))}/><button disabled={!online||code.length!==6} onClick={()=>enter(code)}>Entrar</button></div></section>:
  <article><small>SALA　{r.code}</small>
  <h2>{title}</h2>
  <div className="row players">{a.map((x,i)=><div key={i} className={turn===i?'active':''}>{x.name}{i===me?' • você':x.bot?' • IA':''}<b>{turn==null?'Pronto':x.coins+' moedas · '+(r.phase==='swap'&&i===turn?x.count-1:x.count)+' carta(s)'}</b>{x.dead?.map(k=>names[k]).join(", ")}</div>)}</div>
@@ -53,3 +57,4 @@ function App(){
  {names.map((x,i)=><p key={x}>{x} · {desc[i]}</p>)}</details></main>
 }
 createRoot(document.getElementById('root')).render(<App/>)
+

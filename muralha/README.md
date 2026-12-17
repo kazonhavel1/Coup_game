@@ -9,3 +9,7 @@ Coloque JPGs próprios em public/art. Use cidade.jpg (paisagem 16:9, foco à dir
 ## Protótipo
 Regras em server.cjs, interface em app.jsx e visual em public/style.css. Salas em memória, sem contas. Desconectar durante o jogo deixa um bot no lugar. A sala termina quando o último humano sai. Sem limite de tempo para a ação principal. Para testar use npm test.
 
+
+## Vercel
+Selecione muralha como Root Directory e Other como Framework Preset. O vercel.json configura npm run build e public. A função api/socket.js recebe WebSocket diretamente em /api/socket. No navegador, em Rede > WS, confira o status 101 ao abrir a página.
+Salas ficam na memória da instância. A duração configurada é de até 300 segundos por execução. Se a conexão cair, a sessão não é restaurada. Para partidas longas e várias instâncias, será necessário compartilhar o estado e implementar retomada de sessão.

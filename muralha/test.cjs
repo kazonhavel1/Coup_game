@@ -1,7 +1,7 @@
 const {io}=require('socket.io-client'),assert=require('node:assert/strict')
-const proc=require('node:child_process').fork('./server.cjs',[],{env:{...process.env,PORT:31987}})
-const clients=[0,1].map(()=>io('http://localhost:31987'))
-const timeout=setTimeout(()=>{proc.kill();process.exit(1)},20000)
+const proc=require('./api/socket.js').listen(31987)
+const clients=[0,1].map(()=>io('http://localhost:31987',{path:'/api/socket',addTrailingSlash:false,transports:['websocket']}))
+const timeout=setTimeout(()=>{proc.close();process.exit(1)},20000)
 let joined=false,blocked=false,challenged=false
 clients[0].on('connect',()=>clients[0].emit('enter',{name:'A'}))
 clients.forEach((s,i)=>s.on('state',r=>{
@@ -17,7 +17,7 @@ clients.forEach((s,i)=>s.on('state',r=>{
  if(i)return
  assert(blocked&&challenged)
  assert.equal(r.players[1-r.winner].count,0)
- clearTimeout(timeout);clients.forEach(c=>c.close());proc.kill();console.log('OK');return
+ clearTimeout(timeout);clients.forEach(c=>c.close());proc.close();console.log('OK');return
  }
  if(!r.waiting.includes(i))return
  let k=-1
@@ -27,5 +27,6 @@ clients.forEach((s,i)=>s.on('state',r=>{
  if(r.phase==='lose')k=0
  s.emit('move',r.seq,k,1-i)
 }))
+
 
 

@@ -8,7 +8,7 @@ const server=http.createServer((req,res)=>{
  res.setHeader('Content-Type',({html:'text/html',js:'text/javascript',css:'text/css',jpg:'image/jpeg'})[file.split('.')[1]])
  res.end(data)})
 })
-const io=new (require('socket.io').Server)(server),rooms=new Map()
+const io=new (require('socket.io').Server)(server,{path:'/api/socket',addTrailingSlash:false,transports:['websocket']}),rooms=new Map()
 const roles=['Duque','Capitão','Assassino','Condessa','Embaixador']
 function draw(r){return r.deck.splice(randomInt(r.deck.length),1)[0]}
 function log(r,msg){r.log=[msg,...r.log].slice(0,15)}
@@ -157,7 +157,9 @@ io.on('connection',s=>{
  })
  s.on('move',(seq,k,t)=>{if(r&&seq===r.seq)act(r,r.players.indexOf(p),k,t)})
 })
-server.listen(process.env.PORT||3000,'0.0.0.0',()=>console.log('Muralha em http://localhost:'+server.address().port))
+module.exports=server
+if(require.main===module)server.listen(process.env.PORT||3000,'0.0.0.0',()=>console.log('Muralha em http://localhost:'+server.address().port))
+
 
 
 
