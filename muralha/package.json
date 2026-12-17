@@ -2,11 +2,11 @@
   "name": "muralha",
   "version": "1.0.0",
   "description": "",
-  "main": "server.cjs",
+  "type": "module",
   "scripts": {
     "test": "node test.cjs",
     "build": "esbuild app.jsx --bundle --minify --outfile=public/app.js",
-    "start": "npm run build && node server.cjs"
+    "start": "npm run build && node local.cjs"
   },
   "keywords": [],
   "author": "",
@@ -19,3 +19,4 @@
     "socket.io-client": "^4.8.4"
   }
 }
+

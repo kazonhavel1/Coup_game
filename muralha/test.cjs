@@ -1,5 +1,5 @@
 const {io}=require('socket.io-client'),assert=require('node:assert/strict')
-const proc=require('./api/socket.js').listen(31987)
+const proc=require('./api/socket.js').default.listen(31987)
 const clients=[0,1].map(()=>io('http://localhost:31987',{path:'/api/socket',addTrailingSlash:false,transports:['websocket']}))
 const timeout=setTimeout(()=>{proc.close();process.exit(1)},20000)
 let joined=false,blocked=false,challenged=false
@@ -27,6 +27,7 @@ clients.forEach((s,i)=>s.on('state',r=>{
  if(r.phase==='lose')k=0
  s.emit('move',r.seq,k,1-i)
 }))
+
 
 
 
