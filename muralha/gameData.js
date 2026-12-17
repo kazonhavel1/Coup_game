@@ -11,8 +11,9 @@ export const desc = [
   "Assassinar · Pague 3 moedas para tirar uma influência. A Condessa pode bloquear.",
   "Bloqueie o Assassino",
   "Trocar · Compre 2 cartas e devolva 2. Sem bloqueio.",
-  "Ganhe 2 moedas e acrescente 1 ao tesouro",
-  "Pague 8 moedas para retirar uma carta sem bloqueio",
+  "Receba 1 moeda. Sem bloqueio ou contestação.",
+  "Pague 7 moedas para tirar uma influência. Sem bloqueio ou contestação.",
+  "Receba 2 moedas. O Duque pode bloquear.",
 ];
 
 export const symbols = {
@@ -21,7 +22,8 @@ export const symbols = {
   attack: "影",
   coins: "◉",
   block: "守",
-  exile: "追",
+  coup: "追",
+  aid: "援",
   swap: "⇄",
   loss: "破",
   out: "滅",

@@ -7,10 +7,12 @@ tags: [muralha, projeto]
 
 [[00 - Início|Início]] · [[Fases de Desenvolvimento|Roadmap]]
 
-| Pergunta | Efeito da decisão |
-| --- | --- |
-| Até quando alguém pode recuperar o assento de um bot? | Define a janela de reconexão em [[Conexão e Sessões]]. |
-| A sala deve sobreviver à saída de todos? | Define a retenção em [[Persistência e Concorrência]]. |
-| Precisamos de várias instâncias simultâneas? | Determina se a sala precisa de coordenação entre servidores. |
+## Política de retomada implementada
 
-Registrar as escolhas antes da fase 3 de [[Fases de Desenvolvimento]].
+- A mesa espera dois minutos. Depois o titular pode retomar do bot até o fim da partida, sem reverter ações.
+- A sala espera o último prazo se todos caírem. A saída voluntária encerra a reserva individual.
+- Instâncias compartilham a versão privada pelo banco. Veja [[Conexão e Sessões]] e [[Persistência e Concorrência]].
+
+## Ainda a verificar
+
+Validar na Vercel com dois dispositivos e Turso, incluindo conexões de mais de cinco minutos.

@@ -18,6 +18,7 @@ import TurnGuide from "./components/TurnGuide.jsx";
 import Rules from "./components/Rules.jsx";
 
 const socket = io({
+  autoConnect: false,
   path: "/api/socket",
   addTrailingSlash: false,
   transports: ["websocket"],
@@ -36,9 +37,29 @@ function identity() {
   return key;
 }
 const key = identity();
+const storageKey = "muralha-seat";
+function loadSeat() {
+  try {
+    return JSON.parse(localStorage.getItem(storageKey));
+  } catch {
+    return null;
+  }
+}
+let ticket = loadSeat();
+function remember(value) {
+  try {
+    if (value) localStorage.setItem(storageKey, JSON.stringify(value));
+    else if (loadSeat()?.token === ticket?.token)
+      localStorage.removeItem(storageKey);
+  } catch {}
+  ticket = value;
+}
+
 function App() {
   const [online, setOnline] = useState(socket.connected);
   const [room, setRoom] = useState(null);
+  const [restoring, setRestoring] = useState(Boolean(ticket));
+  const [retry, setRetry] = useState(false);
 
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
@@ -49,18 +70,41 @@ function App() {
   useEffect(() => {
     let offline = false;
     let auditWarning;
+    let offset = 0;
+    function restore() {
+      if (!ticket) return;
+      setRestoring(true);
+      setRetry(false);
+      socket.emit("resume", ticket);
+    }
+
     function connectionError(message) {
       setOnline(false);
       if (!offline) notifyError(message, "Erro de conexão");
       offline = true;
     }
     const handlers = {
+      ticket: remember,
+      expired(text) {
+        remember(null);
+        setRestoring(false);
+        setRoom(null);
+        notifyError(text, "Retomada da partida");
+      },
+      syncError(text) {
+        setRetry(Boolean(ticket));
+        notifyError(text, "Erro de sincronização");
+      },
       state(next) {
+        if (!next) ticket = null;
+        if (next) offset = next.serverNow - Date.now();
+        setRestoring(false);
+        setRetry(false);
         setRoom(next);
         if (next?.audit && auditWarning !== next.audit)
           notifyError(next.audit, "Histórico da partida");
         auditWarning = next?.audit;
-        setNow(Date.now());
+        setNow(Date.now() + offset);
       },
       notice(message) {
         notifyError(message, "Aviso da sala");
@@ -68,11 +112,13 @@ function App() {
       connect() {
         setOnline(true);
         offline = false;
+        restore();
       },
       connect_error() {
         connectionError("Servidor indisponível. Tentando conectar novamente…");
       },
       disconnect() {
+        setRestoring(Boolean(ticket));
         setRoom(null);
         auditWarning = undefined;
         connectionError("Conexão perdida. Tentando reconectar…");
@@ -87,10 +133,11 @@ function App() {
     window.addEventListener("unhandledrejection", unexpected);
     for (const [event, handler] of Object.entries(handlers))
       socket.on(event, handler);
-    setOnline(socket.connected);
-    const timer = setInterval(() => setNow(Date.now()), 500);
+    socket.connect();
+    const timer = setInterval(() => setNow(Date.now() + offset), 100);
     return () => {
       clearInterval(timer);
+      socket.disconnect();
       window.removeEventListener("error", unexpected);
       window.removeEventListener("unhandledrejection", unexpected);
       for (const [event, handler] of Object.entries(handlers))
@@ -98,7 +145,16 @@ function App() {
     };
   }, []);
   const { players, turn, me, winner } = room || {};
-  const ready = room?.waiting?.includes(me);
+  const paused = Boolean(room?.pauseUntil);
+  const cooling = !paused && room?.unlock > now;
+  const ready = !paused && !cooling && room?.waiting?.includes(me);
+  function leave() {
+    remember(null);
+    setRestoring(false);
+    setRetry(false);
+    setRoom(null);
+    if (socket.connected) socket.emit("leave");
+  }
   const title =
     turn == null
       ? "Reúna o conselho"
@@ -107,7 +163,10 @@ function App() {
         : {
             turn:
               turn === me ? "Sua vez de agir" : "Vez de " + players[turn].name,
-            guard: "Bloquear " + names[room.action] + " ou aceitar?",
+            guard:
+              room.action === 7
+                ? players[turn].name + " pediu Ajuda Externa"
+                : "Bloquear " + names[room.action] + " ou aceitar?",
             react:
               players[room.actor].name +
               " declarou " +
@@ -137,9 +196,24 @@ function App() {
         </span>{" "}
         <span className="brand-name">CONSELHO DAS SOMBRAS</span>
         <TurnGuide room={room} now={now} />
-        {room && <button onClick={() => socket.emit("leave")}>Sair</button>}
+        {(room || restoring) && <button onClick={leave}>Sair</button>}
       </header>
-      {!room ? (
+      {restoring ? (
+        <section role="status">
+          <h2>Reconectando à sala {ticket?.code}</h2>
+          <p>Vamos recuperar sua mão e suas moedas.</p>
+          {retry && online && (
+            <button
+              onClick={() => {
+                setRetry(false);
+                socket.emit("resume", ticket);
+              }}
+            >
+              Tentar novamente
+            </button>
+          )}
+        </section>
+      ) : !room ? (
         <Home
           online={online}
           name={name}
@@ -164,11 +238,19 @@ function App() {
               winner == null ? "" : winner === me ? "victory" : "defeat"
             }
           >
-            {winner != null
-              ? winner === me
-                ? "Vitória!"
-                : "Derrota · " + title
-              : title}
+            {paused
+              ? "Aguardando reconexão · " +
+                Math.max(0, Math.ceil((room.pauseUntil - now) / 1000)) +
+                " s"
+              : cooling
+                ? "Próxima decisão em " +
+                  Math.ceil((room.unlock - now) / 1000) +
+                  " s"
+                : winner != null
+                  ? winner === me
+                    ? "Vitória!"
+                    : "Derrota · " + title
+                  : title}
           </h2>
           {(turn == null || winner != null) && <PlayerList room={room} />}
           {winner != null && <Stage key={room.match} room={room} />}

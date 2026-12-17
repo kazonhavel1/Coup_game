@@ -2,6 +2,7 @@ const { createClient } = require("@libsql/client");
 const { join } = require("node:path");
 const { pathToFileURL } = require("node:url");
 const schema = [
+  "CREATE TABLE IF NOT EXISTS live_rooms(code TEXT PRIMARY KEY, version TEXT NOT NULL, expires INTEGER NOT NULL, state TEXT)",
   "CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY,room_code TEXT NOT NULL,created_at TEXT NOT NULL,closed_at TEXT)",
   "CREATE TABLE IF NOT EXISTS matches(id TEXT PRIMARY KEY,session_id TEXT NOT NULL REFERENCES sessions(id),started_at TEXT NOT NULL,finished_at TEXT,status TEXT NOT NULL,winner_seat INTEGER)",
   "CREATE TABLE IF NOT EXISTS participants(match_id TEXT NOT NULL REFERENCES matches(id),seat INTEGER NOT NULL,player_id TEXT,name TEXT NOT NULL,is_bot INTEGER NOT NULL,taken_over INTEGER NOT NULL,PRIMARY KEY(match_id,seat))",
@@ -30,9 +31,34 @@ module.exports = function openAudit() {
       throw e;
     }));
   }
-  function save(r) {
+  function save(r, previous, version) {
     const batch = [];
     const add = (sql, ...args) => batch.push({ sql, args });
+    if (previous === null)
+      add(
+        "UPDATE live_rooms SET state=NULL WHERE expires<? AND state IS NOT NULL",
+        Date.now(),
+      );
+    // The NOT NULL guard aborts the whole batch on a concurrent write.
+    add(
+      `INSERT INTO live_rooms(code,version,expires,state) VALUES(?,?,?,?)
+    ON CONFLICT(code) DO UPDATE SET
+      version=CASE WHEN version=? OR version=excluded.version OR (expires<? AND ? IS NULL) THEN excluded.version ELSE NULL END,
+      expires=excluded.expires,state=excluded.state`,
+      r.code,
+      version,
+      r.closed ? 0 : Date.now() + 86400000,
+      r.closed
+        ? null
+        : JSON.stringify({
+            ...r,
+            match: r.match ? { ...r.match, dirty: false } : null,
+            pending: [],
+          }),
+      previous,
+      Date.now(),
+      previous,
+    );
     add(
       "INSERT INTO sessions VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET closed_at=excluded.closed_at",
       r.id,
@@ -61,7 +87,7 @@ module.exports = function openAudit() {
             p.playerId,
             p.name,
             Number(!p.playerId),
-            Number(!!p.playerId && !p.id),
+            Number(!!p.takenOver),
           ),
         );
       }
@@ -86,5 +112,19 @@ module.exports = function openAudit() {
       await db.batch(batch, "write");
     };
   }
-  return { temporary, save };
+  async function load(code, version = "") {
+    await connect();
+    const { rows } = await db.execute({
+      sql: "SELECT version,state FROM live_rooms WHERE code=? AND version<>? AND (expires>? OR state IS NULL AND ?<>'')",
+      args: [code, version, Date.now(), version],
+    });
+    if (!rows.length) return null;
+    return {
+      version: rows[0].version,
+      state: rows[0].state
+        ? JSON.parse(rows[0].state)
+        : { closed: true, code, players: [] },
+    };
+  }
+  return { temporary, save, load, shared: !!url || !!process.env.SHARED_ROOMS };
 };

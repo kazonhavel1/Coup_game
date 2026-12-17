@@ -28,6 +28,7 @@ export default function Lobby({ room, size, setSize, onStart }) {
           </label>
           <button
             className="red"
+            disabled={Boolean(room.pauseUntil)}
             onClick={() => onStart(Math.max(size, players.length))}
           >
             {turn == null ? "Iniciar partida" : "Jogar novamente"}

@@ -7,11 +7,8 @@ tags: [muralha, projeto]
 
 [[00 - Início|Início]] · [[Fases de Desenvolvimento|Roadmap]]
 
-## Proposta a validar
+## Implementação local
 
-1. Definir a retenção em [[Decisões Pendentes]].
-2. Gravar a sala com versão, fase, prazo, jogadores e baralho. Manter a associação de sessão separada da visão pública.
-3. Aceitar a gravação apenas se a versão lida ainda for a atual. Publicar o resultado após confirmar a gravação.
-4. Ao restaurar, conferir o prazo e impedir que dois servidores executem a mesma decisão automática.
+Os comandos entram em fila por sala. O mesmo lote grava o estado privado e os registros de auditoria. A gravação depende da versão anterior. Se houver conflito, o servidor recarrega a sala e verifica novamente a decisão. O número seq impede reaplicar uma jogada antiga. Instâncias com Turso e clientes ativos verificam mudanças a cada 800 ms.
 
-**Aceite** · Duas ações concorrentes para a mesma decisão produzem um único resultado. Após reiniciar, cada cliente vê apenas suas cartas ocultas.
+A recuperação mantém a fase atual, inclusive a ação a concluir após perder influência e quantas cartas devolver. Estados órfãos expiram após 24 horas sem gravação e são limpos na criação de novas salas. Consulte [[Conexão e Sessões]].

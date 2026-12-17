@@ -33,7 +33,7 @@ Jogo de blefe para navegador com estética japonesa. O anfitrião cria uma sala,
 
 - [[Implementado]] reúne as funcionalidades disponíveis e o que o teste automatizado cobre.
 - [[Arquitetura]] mostra como uma jogada percorre o navegador e o servidor.
-- [[Pendências]] contém as quatro tarefas de interface e os critérios para concluí-las.
+- [[Pendências]] contém as tarefas do projeto e os critérios para concluí-las.
 
 > [!info] Versão documentada
 > Revisão de 16/12/2026, alterações locais sobre o commit `1e6cf37`. A aplicação atual fica em `muralha/`.

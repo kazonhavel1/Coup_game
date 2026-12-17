@@ -23,11 +23,17 @@ tags: [muralha, projeto]
 - [x] 7. Abrir a carta de resumo com animação e aplicar as regras do guia.
 - [x] 8. Manter o histórico de sessões, participantes e vitórias em [[Arquitetura#Auditoria]].
 
+- [x] 9. Recuperar assentos com token em [[Conexão e Sessões]].
+- [x] 10. Aguardar dois segundos entre jogadas de humanos e bots.
+
+- [x] 11. Incluir a carta de ações e validar Renda, Ajuda Externa e Golpe de Estado no servidor.
+- [x] 12. Ocultar o aviso inicial após 3,5 segundos e mostrar o horário no histórico.
+
 Detalhes e validação local em [[Mesa e resumo do turno]].
 
 ## Jogadas
 
-**Proposta.** Destacar quem agiu, o alvo e o resultado. Mostrar moedas em movimento para trabalho, impostos e roubo, cartas viradas para baixo na troca e um destaque sobre o alvo para ataque e exílio. Diferenciar declaração, bloqueio, contestação e resolução.
+**Proposta.** Destacar quem agiu, o alvo e o resultado. Mostrar moedas em movimento para renda, taxas e extorsão, cartas viradas para baixo na troca e um destaque sobre o alvo para assassinato e golpe. Diferenciar declaração, bloqueio, contestação e resolução.
 
 Em `game.cjs`, registrar eventos públicos com identificador próprio e valores efetivamente transferidos. Em `app.jsx`, animar cada evento uma única vez, sem interpretar o texto do log. O banco mantém os eventos da sessão. O servidor envia as 15 mensagens mais recentes para a interface.
 

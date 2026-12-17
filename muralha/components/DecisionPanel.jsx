@@ -10,6 +10,35 @@ export default function DecisionPanel({
   onMove,
 }) {
   const { players, me } = room;
+  if (room.pauseUntil)
+    return (
+      <div className="decision" role="status">
+        <small>PARTIDA PAUSADA</small>
+        <p>
+          {players
+            .filter((p) => p.away)
+            .map((p) => p.name)
+            .join(", ")}{" "}
+          · aguardando retorno. O relógio está pausado.
+        </p>
+      </div>
+    );
+  if (room.unlock > now)
+    return (
+      <div className="decision cooldown" role="status">
+        <small>INTERVALO</small>
+        <p>
+          {room.phase === "turn"
+            ? "Próximo turno · " + players[room.turn].name
+            : "Aguarde a próxima decisão"}
+        </p>
+        <progress
+          max="2000"
+          value={Math.max(0, 2000 - (room.unlock - now))}
+          aria-label="Tempo de transição"
+        />
+      </div>
+    );
   const mine = players?.[me],
     victims =
       players
@@ -18,11 +47,13 @@ export default function DecisionPanel({
     victim = victims.includes(target) ? target : victims[0];
   const move = (k) => onMove(k, victim);
   const label = (k) =>
-    k === 5
-      ? "Trabalhar"
-      : k === 6
-        ? "Exílio"
-        : names[k] + (mine.hand.includes(k) ? " · Sua carta" : " · Blefe");
+    k === 7
+      ? "Ajuda Externa"
+      : k === 5
+        ? "Renda"
+        : k === 6
+          ? "Golpe de Estado"
+          : names[k] + (mine.hand.includes(k) ? " · Sua carta" : " · Blefe");
 
   return (
     <div className="decision">
@@ -35,7 +66,9 @@ export default function DecisionPanel({
           {room.phase === "turn" ? (
             <>
               <label>
-                Alvo de extorsão, assassinato ou exílio
+                {mine.coins >= 10
+                  ? "Golpe de Estado obrigatório · escolha um alvo"
+                  : "Alvo de extorsão, assassinato ou golpe"}
                 <select
                   value={victim}
                   onChange={(e) => setTarget(+e.target.value)}
@@ -47,13 +80,13 @@ export default function DecisionPanel({
                   ))}
                 </select>
               </label>
-              {[5, 0, 1, 2, 4, 6].map((k) => (
+              {(mine.coins >= 10 ? [6] : [5, 7, 0, 1, 2, 4, 6]).map((k) => (
                 <button
                   key={k}
                   disabled={
                     (k === 1 && players[victim].coins < 2) ||
                     (k === 2 && mine.coins < 3) ||
-                    (k === 6 && mine.coins < 8)
+                    (k === 6 && mine.coins < 7)
                   }
                   onClick={() => move(k)}
                 >
@@ -76,7 +109,12 @@ export default function DecisionPanel({
           ) : (
             <>
               {room.phase === "guard" ? (
-                (room.action === 2 ? [3] : [1, 4]).map((k) => (
+                (room.action === 7
+                  ? [0]
+                  : room.action === 2
+                    ? [3]
+                    : [1, 4]
+                ).map((k) => (
                   <button key={k} onClick={() => move(k)}>
                     Bloquear · {label(k)}
                   </button>
@@ -87,7 +125,9 @@ export default function DecisionPanel({
                 </button>
               )}
               <button onClick={() => move(-1)}>
-                {room.phase === "guard" ? "Aceitar ação" : "Passar"}
+                {room.phase === "guard" && room.action !== 7
+                  ? "Aceitar ação"
+                  : "Passar"}
               </button>
             </>
           )}

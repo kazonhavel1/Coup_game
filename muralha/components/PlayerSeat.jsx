@@ -30,9 +30,15 @@ export default function PlayerSeat({ room, index: i }) {
     >
       <span className="seatName" title={x.name}>
         {x.name}
-        {i === me ? " • você" : x.bot ? " • IA" : ""}
+        {i === me ? " • você" : x.away ? " • offline" : x.bot ? " • IA" : ""}
       </span>
-      <b>{turn == null ? "Pronto" : x.coins + " moedas"}</b>
+      <b>
+        {turn == null
+          ? x.away
+            ? "Reconectando"
+            : "Pronto"
+          : x.coins + " moedas"}
+      </b>
       {turn != null && (
         <span className="influence">
           {[0, 1].map((slot) => {

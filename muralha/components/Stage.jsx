@@ -18,6 +18,12 @@ export default function Stage({ room }) {
       );
     }
   }, [latest.seq]);
+  useEffect(() => {
+    if (latest.kind === "win") return;
+    const timer = setTimeout(() => show([]), 3500);
+    return () => clearTimeout(timer);
+  }, [latest.seq]);
+  if (!events.length) return null;
   return (
     <div className="stage" aria-live="polite">
       {events.map((e, index) => (

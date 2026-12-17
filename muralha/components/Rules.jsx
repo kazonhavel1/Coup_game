@@ -6,6 +6,12 @@ export default function Rules() {
     <details>
       <summary>Como jogar</summary>
       <p>
+        Entre jogadas há uma pausa de 2 segundos. Se cair a conexão, volte no
+        mesmo navegador. A mesa espera até 2 minutos. Depois, se houver outros
+        jogadores, um bot assume e você pode recuperar a mão atual enquanto a
+        partida durar. Sair libera seu lugar.
+      </p>
+      <p>
         Cada pessoa começa com duas cartas secretas e duas moedas. Existem três
         cópias de cada papel. Quem perder as duas cartas sai e devolve as moedas
         ao tesouro. Vence a última pessoa com cartas.
@@ -28,7 +34,9 @@ export default function Rules() {
         escolhe duas cartas para devolver entre todas as cartas da mão.
       </p>
       <p>
-        Trabalhar · {desc[5]}. Exílio · {desc[6]}.
+        Renda · {desc[5]} Ajuda Externa · {desc[7]} Golpe de Estado · {desc[6]}{" "}
+        Com 10 ou mais moedas, o golpe é obrigatório. Qualquer adversário pode
+        bloquear a Ajuda Externa com o Duque. É possível contestar o bloqueio.
       </p>
       {names.map((x, i) => (
         <p key={x}>

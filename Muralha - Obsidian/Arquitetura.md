@@ -34,7 +34,7 @@ Todos os caminhos abaixo partem de `muralha/`.
 | `audit.cjs` | Registro em SQLite local ou libSQL remoto. |
 | `public/style.css` | Tema, largura da mesa, cartas e adaptação para celular. |
 | `public/index.html` | Carrega o CSS e o pacote `app.js` gerado pelo esbuild. |
-| `game.cjs` | Salas, baralho, regras, bots, temporizadores e mensagens do Socket.IO. |
+| `game.cjs` | Salas, conexão, retomada, persistência e temporizadores. As regras, o baralho e os bots ficam em engine.cjs. |
 | `local.cjs` | Servidor HTTP local para arquivos estáticos e partidas. |
 | `api/socket.js` | Exporta o servidor HTTP com o mesmo motor de jogo para a Vercel. |
 | `vercel.json` | Define o build, a saída `public` e a duração máxima de 300 segundos da função. |
@@ -48,16 +48,16 @@ Todos os caminhos abaixo partem de `muralha/`.
 | --- | --- |
 | `turn` | Jogador escolhe a ação e, quando necessário, o alvo. |
 | `react` | Adversários podem contestar a declaração. |
-| `guard` | Alvo pode aceitar ou bloquear. |
+| `guard` | O alvo aceita ou bloqueia. Para Ajuda Externa, todos os adversários ativos podem passar ou bloquear com Duque. |
 | `counter` | Adversários podem contestar o bloqueio. |
 | `lose` | Jogador escolhe qual carta revelar e perder. |
 | `swap` | O Embaixador compra duas cartas. Cada comando devolve uma. A fase termina na segunda devolução e não concede moedas. |
 | `end` | O servidor informa o vencedor. |
 
-Nem toda ação passa por todas as fases. O servidor concede 12 segundos para `react` e `counter` e 40 segundos para as demais decisões humanas. O prazo é recalculado em `update`.
+Nem toda ação passa por todas as fases. O servidor concede 12 segundos para `react` e `counter` e para o bloqueio de Ajuda Externa. As demais decisões humanas têm 40 segundos. A transição de dois segundos antecede o prazo de decisão. A segunda devolução na mesma troca é imediata.
 
 > [!warning] Limites da hospedagem
-> As salas ficam em um `Map` na memória de cada instância. O estado ao vivo não é reconstruído a partir da auditoria. Uma desconexão durante a partida deixa um bot no lugar do jogador. A sala desaparece quando o último humano sai. Instâncias diferentes podem não encontrar o mesmo código.
+> A instância mantém uma cópia em memória e grava o estado privado em live_rooms. Para retomar em outra instância é preciso compartilhar o banco. Veja [[Conexão e Sessões]] e [[Persistência e Concorrência]].
 
 ## Auditoria
 

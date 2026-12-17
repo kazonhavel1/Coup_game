@@ -26,7 +26,7 @@ Registrar os resultados no [[Backlog]].
 
 O teste local `npm test` envia comandos diretamente pelo Socket.IO, sem a interface. Antes de cada ação válida, envia comandos inválidos com a mesma versão e confere se o servidor manteve a fase, o saldo e o direito de agir.
 
-- [x] Recusar Assassino e Exílio sem saldo, Condessa como ação inicial e alvo próprio ou inexistente.
+- [x] Recusar Assassino e Golpe de Estado sem saldo, Condessa como ação inicial e alvo próprio ou inexistente.
 - [x] Recusar uma versão anterior do turno e bloqueios fora da fase de defesa.
 - [x] Recusar bloqueio de assassinato por Capitão ou Embaixador e de extorsão pela Condessa.
 - [x] Confirmar a transferência de duas moedas e recusar extorsão de alvo sem saldo.
@@ -42,3 +42,21 @@ A sequência de 44 eventos contém duas entradas, 39 eventos de partida, duas sa
 
 > [!important] Ranking
 > Excluir a partida acima pelo ID. Os clientes simulados ocupam assentos humanos. O teste não verificou a implantação da Vercel.
+
+## Recuperação e intervalo
+
+O comando npm test executa resume.test.cjs em SQLite isolado. Foram verificados retorno em outra instância, token inválido, exclusividade da conexão, saída voluntária, expiração, recuperação do bot e bloqueio de jogadas antecipadas. No navegador, foram testados atualização com saldo alterado, atualização com quatro cartas durante a troca, queda e reinício do servidor local com dois clientes. Falta repetir na publicação com Turso.
+
+## Ações gerais
+
+Os testes em actions.test.cjs cobrem Renda, Ajuda Externa com vários adversários, bloqueio de Duque contestado ou aceito, custo de 7 e golpe obrigatório a partir de 10 moedas. No navegador, foram verificadas as abas em 390 px, a expiração do aviso de início, a hora no histórico e uma partida com bloqueio da Ajuda Externa.
+
+## Seis jogadores no Turso em 16/12/2026
+
+O servidor local recebeu seis clientes Socket.IO simulados. A partida acelerada usou o Turso remoto. A pausa de dois segundos foi testada separadamente em SQLite local.
+
+- Na sala 523710, a partida `c50e739c-3046-44c2-86c6-b8a24ea75da4` chegou à vitória. Uma atualização tardia após sair interrompeu o teste com quatro saídas gravadas. A sessão foi encerrada com um evento de auditoria explícito. O servidor agora verifica se a conexão ainda pertence à sala antes de enviar o estado.
+- Na sala 183984, a partida `a5e9ab10-cf8a-43a6-9f2c-d3a4a9f2a4b2` durou de 22:57:31 a 22:57:37 de Brasília. TESTE6_5 venceu após 34 turnos. A auditoria gravou 194 eventos consecutivos, dos quais 181 do início à vitória, seis entradas, seis saídas e um encerramento. Os seis históricos coincidiram com o banco. Conferimos mãos e saldos finais antes da limpeza do estado privado.
+- O roteiro exercitou Renda, Ajuda Externa, taxas, troca, extorsão, assassinato, bloqueios, blefe contestado e Golpe de Estado com sete e dez moedas. O servidor rejeitou ações sem saldo, extorsão contra si mesmo e Renda com dez moedas.
+
+A consulta de exemplo no README exclui as duas partidas e a simulação anterior do ranking.

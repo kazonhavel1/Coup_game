@@ -24,13 +24,14 @@ O tesouro começa com seis moedas. A vitória depende de manter influência. Nã
 
 | Ação ou papel | Efeito |
 | --- | --- |
-| Trabalhar | Recebe 2 moedas e acrescenta 1 ao tesouro. |
+| Renda | Recebe 1 moeda do tesouro, sem bloqueio ou contestação. |
+| Ajuda Externa | Recebe 2 moedas. Qualquer adversário pode bloquear com Duque. O bloqueio pode ser contestado. |
 | Duque | Taxas. Recebe 3 moedas mesmo se o tesouro tiver menos. Não aceita bloqueio. |
 | Capitão | Extorquir. Pega 2 moedas de um alvo que tenha pelo menos 2. Capitão ou Embaixador podem bloquear. |
 | Assassino | Paga 3 moedas para tirar uma influência. A Condessa pode bloquear. |
 | Condessa | Bloqueia o Assassino. |
 | Embaixador | Compra 2 cartas e devolve 2, uma por vez, sem bônus em moedas. Não aceita bloqueio. |
-| Exílio | Paga 8 moedas para tirar uma influência sem bloqueio. |
+| Golpe de Estado | Paga 7 moedas para tirar uma influência, sem bloqueio nem contestação. Obrigatório ao iniciar o turno com 10 ou mais moedas. |
 
 A Condessa responde ao Assassino. O bloqueio pode ser contestado, mas não recebe outro bloqueio. Também se pode contestar um papel cuja ação não aceite bloqueio. O pagamento de uma ação não volta em caso de bloqueio ou blefe descoberto.
 
@@ -58,3 +59,16 @@ Veja [[Mesa e resumo do turno]] para consultar os arquivos, o comportamento em t
 ## Notificações
 
 - [x] Avisos animados de erro no navegador, inclusive com o guia de turno aberto. Veja [[Integração com o frontend#Notificações de erro]].
+
+## Reconexão e ritmo de jogo
+
+- [x] Retomada automática com token, mão, moedas, fase e tempo restante. Consulte [[Conexão e Sessões]].
+- [x] Pausa de dois segundos antes da próxima decisão para jogadores e bots, com indicador na mesa e sem reduzir o tempo disponível.
+- [x] Estado privado em SQLite ou Turso e testes entre instâncias. Consulte [[Persistência e Concorrência]].
+
+## Consulta e histórico
+
+- [x] Abas Personagens e Ações com ampliação independente.
+- [x] Mensagens centrais temporárias de 3,5 segundos. A vitória permanece visível.
+- [x] Horário de Brasília de cada evento no histórico, com segundos e data completa ao passar o mouse.
+- [x] Conferência de seis jogadores no Turso e correção das atualizações após saída simultânea. Ver [[Cenários de Aceitação]].

@@ -424,11 +424,11 @@ i {
 .loss i,
 .out i,
 .challenge i,
-.exile i {
+.coup i {
   color: #ff8871;
 }
 .attack.cue,
-.exile.cue,
+.coup.cue,
 .challenge.cue {
   animation: strike 0.55s both;
 }
@@ -1466,4 +1466,117 @@ body:has(.guide[open]) {
 }
 .guide[open] {
   animation-fill-mode: backwards;
+}
+.cooldown progress {
+  width: 100%;
+  height: 6px;
+  accent-color: #e4b56f;
+  display: block;
+}
+.event time {
+  display: inline-block;
+  margin-right: 9px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: #ebbf85;
+}
+.guideTabs {
+  display: flex;
+  background: #170e09;
+  flex-shrink: 0;
+}
+.guide .guideTabs button,
+.room header .guide .guideTabs button {
+  flex: 1;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 2px solid #68492e;
+  background: transparent;
+  text-align: center;
+  color: #d2b995;
+  font: 600 14px system-ui;
+  padding: 10px 4px;
+}
+.guide .guideTabs button[aria-pressed="true"],
+.room header .guide .guideTabs button[aria-pressed="true"] {
+  background: #51241c;
+  border-color: #edba71;
+  color: #fff0cd;
+}
+.guideBook > img:first-child {
+  max-height: calc(95dvh - 235px);
+  min-height: 210px;
+}
+.guideBook {
+  position: relative;
+  perspective: 1400px;
+  overflow: hidden;
+}
+.guideBook[aria-hidden="true"] {
+  position: absolute;
+  visibility: hidden;
+  width: 0;
+  height: 0;
+}
+.guideBook .guideRight {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  max-height: none;
+  background: #0e0905;
+  clip-path: inset(0 0 0 50%);
+}
+.guideLeaf {
+  position: absolute;
+  inset: 0 0 0 50%;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform 620ms cubic-bezier(0.45, 0.05, 0.24, 1);
+}
+.turned .guideLeaf {
+  transform: rotateY(-180deg);
+}
+.guideFace {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #0e0905;
+  backface-visibility: hidden;
+}
+.guideFace.back {
+  transform: rotateY(180deg);
+}
+.guideFace img {
+  width: 200%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+}
+.guideFace:not(.back) img {
+  margin-left: -100%;
+}
+.guideFace::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    #160b06a6,
+    #62371922 45%,
+    #ffdfa655 90%,
+    #28130560
+  );
+  opacity: 0;
+  transition: opacity 310ms ease-out;
+}
+.guideFace.back::after {
+  transform: scaleX(-1);
+}
+.turned .guideFace:not(.back)::after,
+.guideBook:not(.turned) .back::after {
+  opacity: 1;
+}
+.moves button:last-child:nth-child(even) {
+  grid-column: 1/-1;
 }

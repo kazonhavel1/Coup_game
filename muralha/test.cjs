@@ -13,7 +13,9 @@ const db = require("@libsql/client").createClient({
 });
 const { io } = require("socket.io-client"),
   assert = require("node:assert/strict");
-const proc = require("./api/socket.js").default.listen(31987);
+const proc = require("./game.cjs")(require("node:http").createServer(), {
+  pace: 0,
+}).listen(31987);
 const clients = [0, 1].map(() =>
   io("http://localhost:31987", {
     path: "/api/socket",
@@ -143,7 +145,7 @@ clients.forEach((s, i) =>
       return;
     }
     let k = -1;
-    if (r.phase === "turn") k = !blocked ? 1 : p.coins >= 8 ? 6 : 5;
+    if (r.phase === "turn") k = !blocked ? 1 : p.coins >= 7 ? 6 : 5;
     if (r.phase === "guard") {
       blocked = true;
       k = 4;

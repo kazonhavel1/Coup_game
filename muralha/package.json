@@ -4,7 +4,7 @@
   "description": "",
   "type": "module",
   "scripts": {
-    "test": "node test.cjs",
+    "test": "node test.cjs && node --test resume.test.cjs actions.test.cjs",
     "build": "esbuild app.jsx --loader:.js=jsx --define:global=globalThis --bundle --minify --outfile=public/app.js",
     "start": "npm run build && node local.cjs",
     "format": "prettier --write app.jsx components/*.jsx gameData.js *.cjs api/*.js public/index.html public/style.css vercel.json package.json",

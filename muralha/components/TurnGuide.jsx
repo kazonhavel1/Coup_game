@@ -13,9 +13,11 @@ function decision(room) {
     case "counter":
       return "Você pode contestar " + names[room.role] + " ou passar.";
     case "guard":
-      return room.action === 2
-        ? "Aceite ou bloqueie com a Condessa."
-        : "Aceite ou bloqueie com Capitão ou Embaixador.";
+      return room.action === 7
+        ? "Bloqueie a Ajuda Externa com o Duque ou passe."
+        : room.action === 2
+          ? "Aceite ou bloqueie com a Condessa."
+          : "Aceite ou bloqueie com Capitão ou Embaixador.";
     case "lose":
       return "Escolha uma influência para revelar.";
     case "swap":
@@ -23,11 +25,13 @@ function decision(room) {
         ? "Devolva 2 cartas, uma por vez."
         : "Devolva mais 1 carta.";
     default: {
-      const moves = ["Trabalhar", "Duque", "Embaixador"];
+      if (me.coins >= 10)
+        return "Com 10 ou mais moedas, o Golpe de Estado é obrigatório.";
+      const moves = ["Renda", "Ajuda Externa", "Duque", "Embaixador"];
       if (room.players.some((p, i) => i !== room.me && p.count && p.coins >= 2))
         moves.push("Capitão");
       if (me.coins >= 3) moves.push("Assassino");
-      if (me.coins >= 8) moves.push("Exílio");
+      if (me.coins >= 7) moves.push("Golpe de Estado");
       return "Disponível agora, incluindo blefes: " + moves.join(", ") + ".";
     }
   }
@@ -35,8 +39,14 @@ function decision(room) {
 export default function TurnGuide({ room, now }) {
   const dialog = useRef(null);
   const [open, setOpen] = useState(false);
+  const [actions, setActions] = useState(false);
   const [zoom, setZoom] = useState(false);
+  const description = actions
+    ? `Renda. ${desc[5]} Ajuda Externa. ${desc[7]} Golpe de Estado. ${desc[6]} Obrigatório com 10 ou mais moedas. Ações de personagens permitem blefe.`
+    : names.map((name, i) => name + ". " + desc[i]).join(" ");
   const active = room?.turn != null && room.winner == null;
+  const paused = room?.pauseUntil,
+    waiting = room?.unlock > now;
   return (
     <>
       <button
@@ -57,6 +67,7 @@ export default function TurnGuide({ room, now }) {
         aria-label="Resumo do turno"
         onClose={() => {
           setOpen(false);
+          setActions(false);
           setZoom(false);
         }}
         onClick={(event) => {
@@ -66,11 +77,15 @@ export default function TurnGuide({ room, now }) {
         <div className="guideInside">
           <div className="guideTools">
             <strong>
-              {active
-                ? "⏱ " +
-                  Math.max(0, Math.ceil((room.until - now) / 1000)) +
-                  " s"
-                : "Resumo do turno"}
+              {paused
+                ? "Pausa"
+                : waiting
+                  ? "Intervalo"
+                  : active
+                    ? "⏱ " +
+                      Math.max(0, Math.ceil((room.until - now) / 1000)) +
+                      " s"
+                    : "Resumo do turno"}
             </strong>
             <button
               type="button"
@@ -83,20 +98,63 @@ export default function TurnGuide({ room, now }) {
               Fechar
             </button>
           </div>
-          <div className="guideScroll" key={String(zoom)}>
-            <img
-              className={zoom ? "zoom" : ""}
-              src="/art/resumo.jpg"
-              alt={names.map((name, i) => name + ". " + desc[i]).join(" ")}
-            />
+          <div
+            className="guideTabs"
+            role="group"
+            aria-label="Cartas de referência"
+          >
+            {["Personagens", "Ações"].map((text, i) => (
+              <button
+                type="button"
+                key={text}
+                aria-pressed={actions === Boolean(i)}
+                onClick={() => {
+                  setActions(Boolean(i));
+                  setZoom(false);
+                }}
+              >
+                {text}
+              </button>
+            ))}
+          </div>
+          <div className="guideScroll">
+            {zoom && (
+              <img
+                className="zoom"
+                src={actions ? "/art/acoes.jpg" : "/art/resumo.jpg"}
+                alt={description}
+              />
+            )}
+            <div
+              className={actions ? "guideBook turned" : "guideBook"}
+              role="img"
+              aria-label={description}
+              aria-hidden={zoom}
+            >
+              <img src="/art/resumo.jpg" alt="" />
+              <img className="guideRight" src="/art/acoes.jpg" alt="" />
+              <div className="guideLeaf">
+                <div className="guideFace">
+                  <img src="/art/resumo.jpg" alt="" />
+                </div>
+                <div className="guideFace back">
+                  <img src="/art/acoes.jpg" alt="" />
+                </div>
+              </div>
+            </div>
           </div>
           <div className="guideCaption">
-            <div aria-live="polite">{decision(room)}</div>
-            <p>
-              Trabalhar · +2 moedas. Exílio · 8 moedas por uma influência, sem
-              bloqueio.
-            </p>
-            {active && <small>O relógio continua durante a consulta.</small>}
+            <div aria-live="polite">
+              {paused
+                ? "Aguardando reconexão."
+                : waiting
+                  ? "Aguarde o fim da animação."
+                  : decision(room)}
+            </div>
+            <p>Com 10 ou mais moedas, o Golpe de Estado é obrigatório.</p>
+            {active && !paused && (
+              <small>O relógio continua durante a consulta.</small>
+            )}
           </div>
         </div>
         {open && <Notifications />}
