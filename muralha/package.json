@@ -5,18 +5,25 @@
   "type": "module",
   "scripts": {
     "test": "node test.cjs",
-    "build": "esbuild app.jsx --bundle --minify --outfile=public/app.js",
-    "start": "npm run build && node local.cjs"
+    "build": "esbuild app.jsx --loader:.js=jsx --define:global=globalThis --bundle --minify --outfile=public/app.js",
+    "start": "npm run build && node local.cjs",
+    "format": "prettier --write app.jsx components/*.jsx gameData.js *.cjs api/*.js public/index.html public/style.css vercel.json package.json",
+    "format:check": "prettier --check app.jsx components/*.jsx gameData.js *.cjs api/*.js public/index.html public/style.css vercel.json package.json"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@libsql/client": "^0.18.0",
     "esbuild": "^0.28.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-native": "npm:react-native-web@^0.22.0",
+    "react-native-toast-message": "^2.5.2",
     "socket.io": "^4.8.4",
     "socket.io-client": "^4.8.4"
+  },
+  "devDependencies": {
+    "prettier": "3.10.3"
   }
 }
-
